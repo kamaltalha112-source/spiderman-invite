@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>A Little Question 💕</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/canvas-confetti/1.9.3/confetti.browser.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+<style>
+  :root{
+    --pink: #ff8fb1;
+    --pink-deep: #ff5f96;
+    --lavender: #c9a6ff;
+    --cream: #fff5f8;
+    --text: #6b3f57;
+  }
+  *{ margin:0; padding:0; box-sizing:border-box; }
+  html,body{
+    height:100%;
+    overflow-x:hidden;
+    font-family:'Quicksand', sans-serif;
+    background:linear-gradient(160deg, #ffd6e8 0%, #ffe9d6 45%, #e3d4ff 100%);
+    color:var(--text);
+  }
+  .stage{
+    min-height:100vh;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    text-align:center;
+    padding:40px 20px;
+    position:relative;
+  }
+  .hidden{ display:none !important; }
+
+  /* floating hearts background */
+  .heart{
+    position:fixed;
+    bottom:-40px;
+    font-size:22px;
+    opacity:0.55;
+    animation:floatUp linear infinite;
+    pointer-events:none;
+    z-index:0;
+    filter:drop-shadow(0 2px 3px rgba(255,95,150,0.2));
+  }
+  @keyframes floatUp{
+    0%{ transform:translateY(0) rotate(0deg); opacity:0; }
+    10%{ opacity:0.6; }
+    100%{ transform:translateY(-110vh) rotate(25deg); opacity:0; }
+  }
+
+  h1.headline{
+    font-family:'Fredoka', sans-serif;
+    font-weight:700;
+    font-size:clamp(26px, 4.5vw, 44px);
+    color:var(--pink-deep);
+    max-width:720px;
+    line-height:1.25;
+    text-shadow:0 2px 0 rgba(255,255,255,0.6);
+    z-index:2;
+    position:relative;
+  }
+  h1.headline span{
+    color:var(--lavender);
+  }
+
+  p.sub{
+    font-size:18px;
+    margin-top:14px;
+    color:var(--text);
+    z-index:2;
+  }
+
+  .compliment{
+    margin-top:22px;
+    min-height:30px;
+    font-family:'Fredoka', sans-serif;
+    font-size:19px;
+    color:#a15b86;
+    max-width:520px;
+    z-index:2;
+    opacity:0;
+    transition:opacity .25s ease;
+  }
+  .compliment.show{ opacity:1; }
+
+  .button-box{
+    position:relative;
+    display:flex;
+    gap:28px;
+    align-items:center;
+    justify-content:center;
+    margin-top:46px;
+    z-index:2;
+    flex-wrap:wrap;
+  }
+
+  .btn{
+    font-family:'Fredoka', sans-serif;
+    font-weight:600;
+    font-size:19px;
+    padding:16px 38px;
+    border:none;
+    border-radius:100px;
+    cursor:pointer;
+    transition:transform .15s ease, box-shadow .15s ease;
+    box-shadow:0 8px 18px rgba(255,95,150,0.28);
+  }
+  .btn.yes{
+    background:linear-gradient(135deg, var(--pink), var(--pink-deep));
+    color:#fff;
+  }
+  .btn.yes:hover{ transform:translateY(-3px) scale(1.03); }
+
+  .btn.no{
+    background:#fff;
+    color:var(--pink-deep);
+    border:2px solid var(--pink);
+    position:fixed;
+    z-index:20;
+  }
+
+  /* page 2 */
+  .time-options{
+    display:flex;
+    gap:16px;
+    margin-top:26px;
+    flex-wrap:wrap;
+    justify-content:center;
+    z-index:2;
+  }
+  .time-chip{
+    font-family:'Quicksand', sans-serif;
+    font-weight:700;
+    font-size:16px;
+    padding:12px 24px;
+    border-radius:100px;
+    border:2px solid var(--lavender);
+    background:#fff;
+    color:var(--lavender);
+    cursor:pointer;
+    transition:all .2s ease;
+  }
+  .time-chip:hover{ transform:translateY(-2px); }
+  .time-chip.selected{
+    background:var(--lavender);
+    color:#fff;
+    box-shadow:0 6px 14px rgba(201,166,255,0.45);
+  }
+
+  .date-display{
+    margin-top:30px;
+    font-family:'Fredoka', sans-serif;
+    font-size:20px;
+    background:#fff;
+    padding:14px 28px;
+    border-radius:20px;
+    box-shadow:0 6px 16px rgba(255,95,150,0.18);
+    color:var(--pink-deep);
+    z-index:2;
+  }
+
+  .btn.confirm{
+    margin-top:34px;
+    background:linear-gradient(135deg, var(--lavender), var(--pink-deep));
+    color:#fff;
+    z-index:2;
+    position:relative;
+  }
+  .btn.confirm:disabled{
+    opacity:0.5;
+    cursor:not-allowed;
+    box-shadow:none;
+  }
+
+  .final-message{
+    margin-top:26px;
+    font-family:'Fredoka', sans-serif;
+    font-size:21px;
+    color:var(--pink-deep);
+    max-width:520px;
+    z-index:2;
+  }
+
+  @media (max-width:520px){
+    .btn{ font-size:17px; padding:14px 30px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="stage" id="page1">
+  <h1 class="headline">My love, wanna go watch <span>Spider-Man: Brand New Day</span> with me? 🕸️💕</h1>
+  <p class="compliment" id="compliment"></p>
+  <div class="button-box" id="buttonBox">
+    <button class="btn yes" id="yesBtn">Yes! 🥰</button>
+    <button class="btn no" id="noBtn">No</button>
+  </div>
+</div>
+
+<div class="stage hidden" id="page2">
+  <h1 class="headline">Yay!! 🎉 You just made my heart so happy 💘</h1>
+  <p class="sub">Whichever time you pick, I'll be there smiling 💕 Pick what feels best for you:</p>
+  <div class="time-options" id="timeOptions">
+    <button class="time-chip" data-time="2:00 PM">2:00 PM</button>
+    <button class="time-chip" data-time="5:00 PM">5:00 PM</button>
+    <button class="time-chip" data-time="8:00 PM">8:00 PM</button>
+  </div>
+  <button class="btn confirm" id="nextBtn" disabled>Next 💫</button>
+</div>
+
+<div class="stage hidden" id="page3">
+  <h1 class="headline">Just one more thing, love 🥰</h1>
+  <p class="sub">Here's the day I've been looking forward to:</p>
+  <div class="date-display">📅 Friday, 31st July 💕</div>
+  <button class="btn confirm" id="confirmBtn">Confirm the meeting 💌</button>
+  <p class="final-message hidden" id="finalMessage"></p>
+  <button class="btn confirm hidden" id="sendMailBtn" style="margin-top:14px; font-size:15px; padding:12px 26px;">Let him know 📩</button>
+</div>
+
+<script>
+  /* ---------- floating hearts background ---------- */
+  const heartEmojis = ["💕","💗","🕸️","💖","🕷️","💘"];
+  for(let i=0;i<18;i++){
+    const h = document.createElement('div');
+    h.className = 'heart';
+    h.textContent = heartEmojis[Math.floor(Math.random()*heartEmojis.length)];
+    h.style.left = Math.random()*100 + 'vw';
+    h.style.animationDuration = (8 + Math.random()*10) + 's';
+    h.style.animationDelay = (Math.random()*10) + 's';
+    h.style.fontSize = (16 + Math.random()*18) + 'px';
+    document.body.appendChild(h);
+  }
+
+  /* ---------- compliments for the dodging No button ---------- */
+  const compliments = [
+    "Even this button knows it doesn't stand a chance with you 😌💕",
+    "You have the sweetest smile, you know that? 🥹",
+    "I just really, really want to spend that evening with you 💗",
+    "Every little thing about you makes my day better 😊",
+    "You're too precious for me to let you say no 🌸",
+    "Have I told you today how much I adore you? 💕",
+    "My heart does this little flip every time I think of you 😳",
+    "You get more lovely with every try, somehow 🥺",
+    "I promise, all I want is to sit next to you and watch you smile 🚫",
+    "You're so patient with me, and I love that about you 😌💫",
+    "Being around you is genuinely my favorite part of any day 😘",
+    "Still trying? That's exactly why I love you 💗",
+    "I already can't wait to share popcorn with you 🍿",
+    "You chasing this button is honestly the cutest thing 🕸️",
+    "I'd wait here smiling at you all day if I had to 😍",
+    "My heart's been yours for a while now, just so you know 🕷️💓",
+    "This button just wants what I want — more time with you 😴",
+    "You're making me fall for you all over again right now 😂🩷",
+    "Okay, okay — I think it's time to just say yes, love 🥰",
+    "Come on, say yes — I just really want this date with you 🤍"
+  ];
+
+  const compliment = document.getElementById('compliment');
+  const noBtn = document.getElementById('noBtn');
+  const yesBtn = document.getElementById('yesBtn');
+  let dodgeCount = 0;
+
+  function placeNoButtonInitial(){
+    const rect = noBtn.getBoundingClientRect();
+    noBtn.style.left = (window.innerWidth/2 + 90) + 'px';
+    noBtn.style.top = (window.innerHeight/2 + 140) + 'px';
+  }
+
+  function dodge(){
+    const btnW = noBtn.offsetWidth || 140;
+    const btnH = noBtn.offsetHeight || 56;
+    const maxX = Math.max(window.innerWidth - btnW - 20, 20);
+    const maxY = Math.max(window.innerHeight - btnH - 20, 20);
+    const newX = Math.random() * maxX;
+    const newY = Math.random() * maxY;
+    noBtn.style.left = newX + 'px';
+    noBtn.style.top = newY + 'px';
+
+    dodgeCount++;
+    const msg = compliments[Math.min(dodgeCount - 1, compliments.length - 1)];
+    compliment.textContent = msg;
+    compliment.classList.add('show');
+
+    // grow the yes button a little each time, just for fun
+    const scale = Math.min(1 + dodgeCount * 0.02, 1.35);
+    yesBtn.style.transform = `scale(${scale})`;
+  }
+
+  noBtn.addEventListener('mouseenter', dodge);
+  noBtn.addEventListener('touchstart', function(e){
+    e.preventDefault();
+    dodge();
+  }, { passive:false });
+  noBtn.addEventListener('click', function(e){
+    // in case a click ever lands, still dodge instead of "succeeding"
+    e.preventDefault();
+    dodge();
+  });
+
+  window.addEventListener('load', placeNoButtonInitial);
+  window.addEventListener('resize', placeNoButtonInitial);
+
+  /* ---------- confetti helper ---------- */
+  function burstConfetti(){
+    if (typeof confetti !== 'function') return;
+    confetti({
+      particleCount: 140,
+      spread: 80,
+      origin: { y: 0.6 },
+      colors: ['#ff8fb1', '#ff5f96', '#c9a6ff', '#ffd6e8']
+    });
+    setTimeout(()=>{
+      confetti({
+        particleCount: 80,
+        angle: 60,
+        spread: 70,
+        origin: { x: 0 },
+        colors: ['#ff8fb1', '#c9a6ff']
+      });
+      confetti({
+        particleCount: 80,
+        angle: 120,
+        spread: 70,
+        origin: { x: 1 },
+        colors: ['#ff5f96', '#ffd6e8']
+      });
+    }, 200);
+  }
+
+  /* ---------- Yes button: go to page 2 ---------- */
+  yesBtn.addEventListener('click', function(){
+    burstConfetti();
+    setTimeout(function(){
+      document.getElementById('page1').classList.add('hidden');
+      document.getElementById('page2').classList.remove('hidden');
+    }, 900);
+  });
+
+  /* ---------- page 2: time selection ---------- */
+  const timeChips = document.querySelectorAll('.time-chip');
+  const nextBtn = document.getElementById('nextBtn');
+  const confirmBtn = document.getElementById('confirmBtn');
+  let selectedTime = null;
+
+  timeChips.forEach(chip => {
+    chip.addEventListener('click', () => {
+      timeChips.forEach(c => c.classList.remove('selected'));
+      chip.classList.add('selected');
+      selectedTime = chip.dataset.time;
+      nextBtn.disabled = false;
+    });
+  });
+
+  nextBtn.addEventListener('click', function(){
+    document.getElementById('page2').classList.add('hidden');
+    document.getElementById('page3').classList.remove('hidden');
+  });
+
+  /* ---------- EmailJS setup ---------- */
+  if (typeof emailjs !== 'undefined') {
+    emailjs.init({ publicKey: "Hw2SYGbSs38LCRdZV" });
+  }
+
+  /* ---------- page 3: date confirmation ---------- */
+  confirmBtn.addEventListener('click', function(){
+    burstConfetti();
+    const finalMessage = document.getElementById('finalMessage');
+    finalMessage.textContent = `Yay 🥰 I get to spend Friday, 31st July at ${selectedTime} right beside you 🕸️🍿 I'm already smiling thinking about it, love 💕`;
+    finalMessage.classList.remove('hidden');
+    confirmBtn.disabled = true;
+
+    const sendMailBtn = document.getElementById('sendMailBtn');
+    sendMailBtn.classList.remove('hidden');
+
+    sendMailBtn.addEventListener('click', function(){
+      sendMailBtn.disabled = true;
+      sendMailBtn.textContent = "Sending... 💌";
+
+      emailjs.send("service_kuumvl4", "template_qtyhwyo", {
+        time: selectedTime,
+        date: "Friday, 31st July",
+        no_count: dodgeCount,
+        message:
+          "She said YES to Spider-Man: Brand New Day 🎉\n" +
+          "Showtime: " + selectedTime + "\n" +
+          "Date: Friday, 31st July\n" +
+          "Times she clicked 'No' before saying yes: " + dodgeCount
+      }).then(function(){
+        sendMailBtn.textContent = "Sent! 💌";
+      }).catch(function(err){
+        sendMailBtn.disabled = false;
+        sendMailBtn.textContent = "Try again 📩";
+        console.error("EmailJS error:", err);
+      });
+    }, { once: true });
+  });
+</script>
+
+
+</body>
+</html>
